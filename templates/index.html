@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gruppo 6 – API, Sicurezza e Deployment</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fafaf9;
+            --bg-white: #ffffff;
+            --bg-warm: #f5f3f0;
+            --bg-code: #1e1e2e;
+            --text: #1c1917;
+            --text-body: #44403c;
+            --text-light: #78716c;
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+            --green: #16a34a;
+            --green-light: #f0fdf4;
+            --red: #dc2626;
+            --red-light: #fef2f2;
+            --orange: #ea580c;
+            --purple: #7c3aed;
+            --border: #e7e5e4;
+            --radius: 10px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text-body);
+            line-height: 1.75;
+            font-size: 16px;
+        }
+
+        header {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 4rem 2rem 3rem;
+            text-align: center;
+        }
+        header .tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--blue);
+            background: var(--blue-light);
+            padding: 0.35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1.2rem;
+        }
+        header h1 {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--text);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 0.8rem;
+        }
+        header p {
+            max-width: 580px;
+            margin: 0 auto;
+            color: var(--text-light);
+            font-size: 1.05rem;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav-inner::-webkit-scrollbar { display: none; }
+        .nav-inner a {
+            padding: 0.9rem 1.3rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-decoration: none;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .nav-inner a:hover, .nav-inner a.active {
+            color: var(--blue);
+            border-bottom-color: var(--blue);
+        }
+
+        .wrap { max-width: 760px; margin: 0 auto; padding: 0 1.5rem; }
+        section { padding: 4rem 0 3rem; }
+        section + section { border-top: 1px solid var(--border); }
+
+        .label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--blue);
+            margin-bottom: 0.4rem;
+        }
+        h2 {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 1.75rem;
+            color: var(--text);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+        h3 {
+            font-size: 1.15rem;
+            color: var(--text);
+            font-weight: 700;
+            margin: 2.5rem 0 0.8rem;
+        }
+        p { margin-bottom: 1rem; }
+        strong { color: var(--text); }
+
+        .analogy {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin: 1.5rem 0;
+        }
+        .analogy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .analogy-item {
+            text-align: center;
+            padding: 1.2rem 0.5rem;
+            background: var(--bg-warm);
+            border-radius: 8px;
+        }
+        .analogy-item .icon { font-size: 2rem; margin-bottom: 0.4rem; }
+        .analogy-item .role {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .analogy-item .meaning { font-size: 0.85rem; color: var(--text-light); margin-top: 0.2rem; }
+
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        .flow-box {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            text-align: center;
+            min-width: 110px;
+        }
+        .flow-box .fi { font-size: 1.5rem; }
+        .flow-box .fl { font-weight: 700; font-size: 0.82rem; color: var(--text); }
+        .flow-box .fd { font-size: 0.75rem; color: var(--text-light); }
+        .flow-arr { color: var(--text-light); font-size: 1.2rem; }
+
+        .pills {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .pill {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+        .pill h4 { font-size: 0.95rem; color: var(--text); margin-bottom: 0.5rem; }
+        .pill p { margin: 0; font-size: 0.92rem; }
+
+        .code {
+            background: var(--bg-code);
+            border-radius: 8px;
+            padding: 1.3rem 1.5rem;
+            margin: 1.2rem 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        .code .tag {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.7rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            color: #a1a1aa;
+            background: rgba(255,255,255,0.06);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+        }
+        pre {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.84rem;
+            line-height: 1.7;
+            color: #e4e4e7;
+            margin: 0;
+        }
+        .kw { color: #c084fc; }
+        .fn { color: #67e8f9; }
+        .st { color: #86efac; }
+        .cm { color: #71717a; font-style: italic; }
+        .nu { color: #fbbf24; }
+        code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.88em;
+            background: var(--bg-warm);
+            padding: 0.15em 0.4em;
+            border-radius: 4px;
+            color: var(--text);
+        }
+
+        .tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2rem 0;
+            font-size: 0.92rem;
+        }
+        .tbl th {
+            text-align: left;
+            padding: 0.8rem 1rem;
+            background: var(--bg-warm);
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+        .tbl td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .callout {
+            padding: 1.2rem 1.5rem;
+            border-radius: 8px;
+            margin: 1.2rem 0;
+            font-size: 0.95rem;
+            border-left: 4px solid;
+        }
+        .callout.warn { background: var(--red-light); border-color: var(--red); }
+        .callout.tip { background: var(--green-light); border-color: var(--green); }
+        .callout.info { background: var(--blue-light); border-color: var(--blue); }
+
+        .ep-list {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        .ep {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.65rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .ep:last-child { border-bottom: none; }
+        .badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.25rem 0.55rem;
+            border-radius: 4px;
+            min-width: 52px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        .badge.g { background: #dcfce7; color: #166534; }
+        .badge.p { background: #dbeafe; color: #1e40af; }
+        .badge.u { background: #fef3c7; color: #92400e; }
+        .badge.d { background: #fce7f3; color: #9d174d; }
+        .ep-url { font-family: 'IBM Plex Mono', monospace; font-size: 0.88rem; color: var(--text); }
+        .ep-desc { color: var(--text-light); font-size: 0.85rem; margin-left: auto; }
+
+        .demo {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem;
+            margin: 1.5rem 0;
+        }
+        .demo-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--green);
+            margin-bottom: 1rem;
+        }
+        .demo-row { margin: 0.8rem 0; }
+        .demo-row .dr-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.2rem;
+        }
+        .demo-mono {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            word-break: break-all;
+            background: var(--bg-warm);
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            color: var(--text);
+        }
+        .check {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82rem;
+            margin-right: 0.5rem;
+            margin-top: 0.3rem;
+        }
+        .check.ok { background: #dcfce7; color: #166534; }
+        .check.no { background: #fce7f3; color: #9d174d; }
+
+        .compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .compare .side {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+        .compare .side h4 { font-size: 0.95rem; margin-bottom: 0.8rem; }
+        .compare .side ul { list-style: none; padding: 0; }
+        .compare .side li { padding: 0.3rem 0; font-size: 0.9rem; }
+
+        .qa {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.3rem 1.5rem;
+            margin: 1rem 0;
+        }
+        .qa .q { font-weight: 700; color: var(--purple); margin-bottom: 0.5rem; }
+        .qa .a { color: var(--text-body); font-size: 0.95rem; }
+
+        footer {
+            padding: 2.5rem 0;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 600px) {
+            .compare { grid-template-columns: 1fr; }
+            .ep { flex-wrap: wrap; }
+            .ep-desc { margin-left: 0; }
+            .flow { flex-direction: column; }
+            .flow-arr { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="tag">Gruppo 6</div>
+    <h1>API, Sicurezza e Deployment</h1>
+    <p>Dal codice sul tuo computer a un servizio reale su Internet: tutto quello che serve per chiudere il cerchio.</p>
+</header>
+
+<nav>
+    <div class="nav-inner">
+        <a href="#api">API & REST</a>
+        <a href="#endpoint">Endpoint</a>
+        <a href="#sicurezza">Sicurezza</a>
+        <a href="#deploy">Deployment</a>
+        <a href="#domande">Domande</a>
+    </div>
+</nav>
+
+<!-- ══ SEZIONE 1: API ══ -->
+<section id="api">
+<div class="wrap">
+    <div class="label">Sezione 01</div>
+    <h2>Che cos'è un'API?</h2>
+
+    <p>API sta per <strong>Application Programming Interface</strong>. In parole semplici, è un <strong>contratto</strong> che stabilisce come due programmi possono parlarsi.</p>
+    <p>Quando apri l'app del meteo sul telefono, l'app non contiene i dati di tutte le città del mondo. Quello che fa è <strong>mandare una richiesta</strong> al server del servizio meteo ("Dammi il meteo di Bologna"), e il server risponde con i dati. Le regole di questa conversazione — come chiedere, cosa aspettarsi in risposta — sono l'<strong>API</strong>.</p>
+
+    <h3>L'analogia del ristorante</h3>
+    <p>Il modo più semplice per capire un'API è pensare a un ristorante:</p>
+    <div class="analogy">
+        <div class="analogy-grid">
+            <div class="analogy-item">
+                <div class="icon">🧑</div>
+                <div class="role">Tu (Client)</div>
+                <div class="meaning">Vuoi qualcosa</div>
+            </div>
+            <div class="analogy-item">
+                <div class="icon">📋</div>
+                <div class="role">Menu (Docs)</div>
+                <div class="meaning">Cosa puoi ordinare</div>
+            </div>
+            <div class="analogy-item">
+                <div class="icon">🤵</div>
+                <div class="role">Cameriere (API)</div>
+                <div class="meaning">Porta ordini e piatti</div>
+            </div>
+            <div class="analogy-item">
+                <div class="icon">👨‍🍳</div>
+                <div class="role">Cucina (Server)</div>
+                <div class="meaning">Prepara la risposta</div>
+            </div>
+        </div>
+        <p style="margin:1rem 0 0;font-size:0.9rem;color:var(--text-light);">Tu non entri in cucina. Ordini dal menu, il cameriere porta la richiesta allo chef, e lo chef ti manda il piatto. Non ti interessa <em>come</em> cucina: ti basta ricevere il risultato.</p>
+    </div>
+
+    <h3>Il percorso di una richiesta</h3>
+    <div class="flow">
+        <div class="flow-box"><div class="fi">🧑‍💻</div><div class="fl">Client</div><div class="fd">Browser o App</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">📨</div><div class="fl">Richiesta</div><div class="fd">Metodo + URL + JSON</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">⚙️</div><div class="fl">Server</div><div class="fd">Elabora la logica</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">📦</div><div class="fl">Risposta</div><div class="fd">JSON + Status Code</div></div>
+    </div>
+
+    <h3>Lo stile REST: le regole del gioco</h3>
+    <p><strong>REST</strong> (REpresentational State Transfer) non è un software, è uno <strong>stile di progettazione</strong>. Dice: "se costruisci la tua API seguendo queste regole, sarà semplice da capire e da usare per tutti".</p>
+    <div class="pills">
+        <div class="pill">
+            <h4>🔄 Stateless (senza memoria)</h4>
+            <p>Ogni richiesta è indipendente. Il server non ricorda quelle precedenti. Se ti serve qualcosa, devi mandarlo <em>tutto</em> nella richiesta.</p>
+        </div>
+        <div class="pill">
+            <h4>📝 URL = risorse (sostantivi)</h4>
+            <p>Gli indirizzi identificano <em>cose</em>, non azioni.<br>Giusto: <code>/utenti</code><br>Sbagliato: <code>/creaUtente</code></p>
+        </div>
+        <div class="pill">
+            <h4>🏃 Metodi HTTP = azioni (verbi)</h4>
+            <p>L'azione si esprime col metodo HTTP:<br><code>GET</code> = leggi, <code>POST</code> = crea,<br><code>PUT</code> = aggiorna, <code>DELETE</code> = elimina.</p>
+        </div>
+        <div class="pill">
+            <h4>🌐 Client e Server separati</h4>
+            <p>Chi chiede i dati (frontend) e chi li fornisce (backend) sono indipendenti. Possono cambiare uno senza toccare l'altro.</p>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- ══ SEZIONE 2: ENDPOINT ══ -->
+<section id="endpoint">
+<div class="wrap">
+    <div class="label">Sezione 02</div>
+    <h2>Endpoint: dove bussare per ottenere qualcosa</h2>
+
+    <p>Un <strong>endpoint</strong> è un "indirizzo preciso" a cui il client manda una richiesta. È composto da due pezzi:</p>
+    <ol style="margin:0 0 1rem 1.5rem;">
+        <li><strong>Un URL</strong> — identifica <em>quale risorsa</em> vuoi (es. <code>/api/v1/post</code>)</li>
+        <li><strong>Un metodo HTTP</strong> — dice <em>cosa vuoi fare</em> con quella risorsa (es. <code>GET</code>)</li>
+    </ol>
+    <p>La combinazione <code>GET /api/v1/post</code> e <code>POST /api/v1/post</code> sono <strong>due endpoint diversi</strong>, anche se l'URL è lo stesso, perché l'azione è diversa.</p>
+
+    <h3>Esempi concreti</h3>
+    <div class="ep-list">
+        <div class="ep"><span class="badge g">GET</span><span class="ep-url">/api/v1/post</span><span class="ep-desc">Lista di tutti i post</span></div>
+        <div class="ep"><span class="badge g">GET</span><span class="ep-url">/api/v1/post/42</span><span class="ep-desc">Dettaglio del post 42</span></div>
+        <div class="ep"><span class="badge p">POST</span><span class="ep-url">/api/v1/post</span><span class="ep-desc">Crea un nuovo post</span></div>
+        <div class="ep"><span class="badge u">PUT</span><span class="ep-url">/api/v1/post/42</span><span class="ep-desc">Modifica il post 42</span></div>
+        <div class="ep"><span class="badge d">DELETE</span><span class="ep-url">/api/v1/post/42</span><span class="ep-desc">Elimina il post 42</span></div>
+    </div>
+
+    <h3>Come si scrive in Flask</h3>
+    <div class="code"><span class="tag">Python</span>
+<pre><span class="cm"># Endpoint: GET /api/v1/post → leggi tutti i post</span>
+<span class="kw">@app.route</span>(<span class="st">'/api/v1/post'</span>, methods=[<span class="st">'GET'</span>])
+<span class="kw">def</span> <span class="fn">lista_post</span>():
+    posts = post_repository.find_all()
+    <span class="kw">return</span> {<span class="st">"data"</span>: posts}, <span class="nu">200</span>   <span class="cm"># 200 = tutto OK</span>
+
+<span class="cm"># Endpoint: POST /api/v1/post → crea un post nuovo</span>
+<span class="kw">@app.route</span>(<span class="st">'/api/v1/post'</span>, methods=[<span class="st">'POST'</span>])
+<span class="kw">def</span> <span class="fn">crea_post</span>():
+    dati = request.get_json()
+    post_repository.create(dati[<span class="st">'titolo'</span>], dati[<span class="st">'testo'</span>])
+    <span class="kw">return</span> {<span class="st">"messaggio"</span>: <span class="st">"Creato!"</span>}, <span class="nu">201</span>  <span class="cm"># 201 = risorsa creata</span></pre>
+    </div>
+
+    <h3>Status Code: la risposta in un numero</h3>
+    <p>Ogni risposta del server ha un <strong>codice numerico</strong> che dice com'è andata:</p>
+    <table class="tbl">
+        <thead><tr><th>Codice</th><th>Significato</th><th>Quando</th></tr></thead>
+        <tbody>
+            <tr><td><code>200</code></td><td>OK</td><td>Tutto è andato bene</td></tr>
+            <tr><td><code>201</code></td><td>Created</td><td>Hai creato qualcosa di nuovo</td></tr>
+            <tr><td><code>400</code></td><td>Bad Request</td><td>La richiesta è sbagliata</td></tr>
+            <tr><td><code>401</code></td><td>Unauthorized</td><td>Devi fare il login</td></tr>
+            <tr><td><code>403</code></td><td>Forbidden</td><td>Login OK, ma non hai i permessi</td></tr>
+            <tr><td><code>404</code></td><td>Not Found</td><td>Quella risorsa non esiste</td></tr>
+            <tr><td><code>500</code></td><td>Server Error</td><td>Problema interno del server</td></tr>
+        </tbody>
+    </table>
+</div>
+</section>
+
+<!-- ══ SEZIONE 3: SICUREZZA ══ -->
+<section id="sicurezza">
+<div class="wrap">
+    <div class="label">Sezione 03</div>
+    <h2>Sicurezza: proteggere chi usa la tua app</h2>
+
+    <p>Quando gestisci dati di utenti, hai tre responsabilità fondamentali. Sono concetti diversi e bisogna saperli distinguere:</p>
+
+    <table class="tbl">
+        <thead><tr><th>Concetto</th><th>Domanda</th><th>Esempio pratico</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Autenticazione</strong></td><td>"Chi sei?"</td><td>L'utente inserisce username e password al login. Il server verifica che corrispondano.</td></tr>
+            <tr><td><strong>Autorizzazione</strong></td><td>"Cosa puoi fare?"</td><td>L'utente loggato può leggere i post. Ma solo l'admin può cancellarli.</td></tr>
+            <tr><td><strong>Audit</strong></td><td>"Chi ha fatto cosa?"</td><td>Il server registra nei log ogni azione per ricostruire gli eventi in caso di problemi.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Hashing delle password</h3>
+    <p>Quando un utente si registra, la sua password <strong>non viene mai salvata in chiaro</strong> nel database. Viene prima trasformata in una stringa illeggibile tramite una funzione di <strong>hashing</strong>.</p>
+    <p>L'hashing è <strong>unidirezionale</strong>: puoi trasformare la password nell'hash, ma <em>non puoi tornare indietro</em> dall'hash alla password. È come passare la carne nel tritacarne: una volta macinata, non puoi ricostruire la bistecca.</p>
+
+    <div class="callout warn">
+        <strong>Perché è così importante?</strong> Se un hacker ruba il database e le password sono in chiaro, ha accesso a tutti gli account. Se trova solo gli hash, non può risalire alle password originali. Inoltre, salvare password in chiaro viola il GDPR e ti rende <strong>responsabile legalmente</strong>.
+    </div>
+
+    <h3>Come si fa in Flask (Werkzeug)</h3>
+    <div class="code"><span class="tag">Python</span>
+<pre><span class="kw">from</span> werkzeug.security <span class="kw">import</span> generate_password_hash, check_password_hash
+
+<span class="cm"># REGISTRAZIONE: trasforma la password in un hash</span>
+password = <span class="st">"MiaPassword123"</span>
+hash = <span class="fn">generate_password_hash</span>(password)
+<span class="cm"># Risultato: "scrypt:32768:8:1$abc..."  (illeggibile!)</span>
+<span class="cm"># Questo hash è ciò che salvi nel database, MAI la password</span>
+
+<span class="cm"># LOGIN: confronti la password inserita con l'hash salvato</span>
+<span class="fn">check_password_hash</span>(hash, <span class="st">"MiaPassword123"</span>)    <span class="cm"># → True  (corretta!)</span>
+<span class="fn">check_password_hash</span>(hash, <span class="st">"PasswordSbagliata"</span>)  <span class="cm"># → False (sbagliata!)</span></pre>
+    </div>
+
+    <div class="demo">
+        <div class="demo-label">▶ Demo Live — generata in tempo reale dal server Flask</div>
+        <div class="demo-row">
+            <div class="dr-label">Password originale</div>
+            <div class="demo-mono">{{ password_esempio }}</div>
+        </div>
+        <div class="demo-row">
+            <div class="dr-label">Hash (questo viene salvato nel database)</div>
+            <div class="demo-mono">{{ hash_esempio }}</div>
+        </div>
+        <div class="demo-row">
+            <div class="dr-label">Verifica</div>
+            <div>
+                <span class="check ok">✓ "MiaPassword123" → {{ verifica_ok }}</span>
+                <span class="check no">✗ "PasswordSbagliata" → {{ verifica_fail }}</span>
+            </div>
+        </div>
+    </div>
+
+    <h3>Il flusso completo nel codice</h3>
+    <div class="code"><span class="tag">auth.py</span>
+<pre><span class="cm"># REGISTRAZIONE</span>
+<span class="kw">@bp.route</span>(<span class="st">'/register'</span>, methods=(<span class="st">'GET'</span>, <span class="st">'POST'</span>))
+<span class="kw">def</span> <span class="fn">register</span>():
+    <span class="kw">if</span> request.method == <span class="st">'POST'</span>:
+        password = request.form[<span class="st">'password'</span>]
+        <span class="cm"># 1. Hash della password PRIMA di salvare</span>
+        hashed = <span class="fn">generate_password_hash</span>(password)
+        <span class="cm"># 2. Nel database finisce l'hash, non la password</span>
+        user_repository.<span class="fn">create_user</span>(username, hashed)
+
+<span class="cm"># LOGIN</span>
+<span class="kw">@bp.route</span>(<span class="st">'/login'</span>, methods=(<span class="st">'GET'</span>, <span class="st">'POST'</span>))
+<span class="kw">def</span> <span class="fn">login</span>():
+    <span class="kw">if</span> request.method == <span class="st">'POST'</span>:
+        user = user_repository.<span class="fn">get_user_by_username</span>(username)
+        <span class="cm"># Confronta la password digitata con l'hash nel DB</span>
+        <span class="kw">if</span> <span class="fn">check_password_hash</span>(user[<span class="st">'password'</span>], password):
+            session[<span class="st">'user_id'</span>] = user[<span class="st">'id'</span>]  <span class="cm"># Login riuscito!</span></pre>
+    </div>
+</div>
+</section>
+
+<!-- ══ SEZIONE 4: DEPLOYMENT ══ -->
+<section id="deploy">
+<div class="wrap">
+    <div class="label">Sezione 04</div>
+    <h2>Deployment: dal tuo computer a Internet</h2>
+
+    <p>Finora hai lavorato in <strong>ambiente di sviluppo</strong>: lanci <code>python run.py</code>, apri <code>localhost:5000</code> e tutto funziona. Ma quello è il tuo computer — nessun altro può vederlo. Per rendere il sito accessibile a tutti devi metterlo in <strong>produzione</strong>, cioè su un server online.</p>
+
+    <h3>Sviluppo vs Produzione</h3>
+    <div class="compare">
+        <div class="side" style="border-top:3px solid var(--orange);">
+            <h4>🛠️ Sviluppo</h4>
+            <ul>
+                <li>Usi <code>flask run</code></li>
+                <li>Debug attivo (vedi gli errori)</li>
+                <li>Gestisce 1 richiesta alla volta</li>
+                <li>Comodo ma lento e insicuro</li>
+                <li>Solo sul tuo PC</li>
+            </ul>
+        </div>
+        <div class="side" style="border-top:3px solid var(--green);">
+            <h4>🚀 Produzione</h4>
+            <ul>
+                <li>Usi <strong>Gunicorn</strong></li>
+                <li>Debug spento (errori nascosti)</li>
+                <li>Gestisce migliaia di visite</li>
+                <li>Performante e sicuro</li>
+                <li>Accessibile da tutto il mondo</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>Perché serve Gunicorn?</h3>
+    <p>Flask ha un server integrato, ma è pensato <strong>solo per lo sviluppo</strong>. Non sa gestire tante richieste insieme — è come uno sportello con un solo impiegato.</p>
+    <p><strong>Gunicorn</strong> (Green Unicorn) è un server <strong>WSGI</strong> (Web Server Gateway Interface). Fa da "vigile urbano": riceve le richieste e le smista a più <em>worker</em> che lavorano in parallelo. Così il sito regge anche con migliaia di visitatori.</p>
+
+    <div class="flow">
+        <div class="flow-box"><div class="fi">🌐</div><div class="fl">Utenti</div><div class="fd">dal mondo</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box" style="border-color:var(--blue);"><div class="fi">👮</div><div class="fl">Gunicorn</div><div class="fd">smista le richieste</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">🐍</div><div class="fl">Flask</div><div class="fd">la tua app</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">🗄️</div><div class="fl">Database</div><div class="fd">i dati</div></div>
+    </div>
+
+    <div class="code"><span class="tag">Terminale</span>
+<pre><span class="cm"># Sviluppo (un solo worker, debug attivo)</span>
+$ python run.py
+
+<span class="cm"># Produzione (Gunicorn, più worker)</span>
+$ gunicorn run:app</pre>
+    </div>
+
+    <h3>Il percorso del deployment</h3>
+    <div class="flow">
+        <div class="flow-box"><div class="fi">💻</div><div class="fl">Il tuo codice</div><div class="fd">git commit</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">🐙</div><div class="fl">GitHub</div><div class="fd">git push</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">☁️</div><div class="fl">Render</div><div class="fd">build + deploy</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="fi">🌍</div><div class="fl">URL pubblica</div><div class="fd">sito online!</div></div>
+    </div>
+
+    <h3>Il problema dei dati "effimeri"</h3>
+    <p>C'è un'insidia quando usi piattaforme gratuite come Render con SQLite. SQLite salva i dati in un <strong>file</strong> sul disco del server. Ma queste piattaforme usano dischi <strong>effimeri</strong>: ogni volta che il server si riavvia, è come se gli dessero un computer nuovo — e il file del database viene cancellato.</p>
+
+    <div class="callout warn">
+        <strong>Il problema:</strong> Ti registri, crei dei post, tutto funziona. Poi Render riavvia il server e sparisce tutto. Il file <code>blog.sqlite</code> non c'è più.
+    </div>
+    <div class="callout tip">
+        <strong>La soluzione:</strong> Per app reali serve un <strong>database esterno</strong> come <strong>PostgreSQL</strong>, che gira su un server separato e non perde i dati al riavvio.
+    </div>
+
+    <h3>Variabili d'ambiente: tenere i segreti al sicuro</h3>
+    <p>La <code>SECRET_KEY</code> serve a Flask per firmare i cookie di sessione. Se qualcuno la scopre, può falsificare le sessioni e impersonare altri utenti. Per questo <strong>non va mai scritta nel codice</strong> che finisce su GitHub.</p>
+    <div class="code"><span class="tag">.env (nel .gitignore!)</span>
+<pre>SECRET_KEY=una_chiave_lunga_segreta_42xyz</pre></div>
+    <div class="code"><span class="tag">__init__.py</span>
+<pre><span class="kw">import</span> os
+
+app.config.from_mapping(
+    <span class="cm"># Legge dal file .env o dalle variabili del sistema</span>
+    SECRET_KEY = os.environ.<span class="fn">get</span>(<span class="st">'SECRET_KEY'</span>, <span class="st">'dev'</span>),
+)</pre></div>
+</div>
+</section>
+
+<!-- ══ SEZIONE 5: DOMANDE ══ -->
+<section id="domande">
+<div class="wrap">
+    <div class="label">Sezione 05</div>
+    <h2>Domande del Prof: preparati a rispondere</h2>
+
+    <div class="qa">
+        <div class="q">❓ "Perché usiamo POST per il login e non GET?"</div>
+        <div class="a">Perché <code>GET</code> mette i parametri <strong>nell'URL</strong> (es. <code>/login?user=mario&pass=1234</code>). Quel URL finisce nella cronologia del browser, nei log del server, nei bookmark. <code>POST</code> mette i dati nel <strong>corpo della richiesta</strong>, che non è visibile nell'URL.</div>
+    </div>
+    <div class="qa">
+        <div class="q">❓ "Cos'è un Endpoint?"</div>
+        <div class="a">È la combinazione di un <strong>URL</strong> (es. <code>/api/v1/users</code>) e di un <strong>metodo HTTP</strong> (es. <code>GET</code>). Insieme identificano un'operazione precisa. Lo stesso URL con metodi diversi = endpoint diversi.</div>
+    </div>
+    <div class="qa">
+        <div class="q">❓ "Cosa succede se non uso generate_password_hash?"</div>
+        <div class="a">Le password vengono salvate in chiaro nel database. Se il database viene rubato, l'attaccante ha <strong>tutte le password leggibili</strong>. L'hashing è unidirezionale: anche con l'hash in mano, non puoi risalire alla password originale. Salvare password in chiaro viola il <strong>GDPR</strong>.</div>
+    </div>
+    <div class="qa">
+        <div class="q">❓ "Perché non basta flask run in produzione?"</div>
+        <div class="a">Il server di Flask gestisce <strong>una richiesta alla volta</strong>, mostra errori dettagliati (pericolosi in produzione) e non è ottimizzato. Gunicorn crea più <strong>worker paralleli</strong>, è stabile, sicuro e pensato per il traffico reale.</div>
+    </div>
+    <div class="qa">
+        <div class="q">❓ "Differenza tra Autenticazione e Autorizzazione?"</div>
+        <div class="a"><strong>Autenticazione</strong> = "Chi sei?" → verifico le credenziali al login.<br><strong>Autorizzazione</strong> = "Cosa puoi fare?" → dopo aver verificato chi sei, controllo se hai il permesso per quell'azione.</div>
+    </div>
+    <div class="qa">
+        <div class="q">❓ "Perché i dati spariscono su Render con SQLite?"</div>
+        <div class="a">Render usa un <strong>file system effimero</strong>: ad ogni riavvio il container riparte da zero. SQLite salva tutto in un file locale che viene cancellato. Soluzione: usare un <strong>database esterno</strong> (PostgreSQL) che vive su un server separato e persistente.</div>
+    </div>
+</div>
+</section>
+
+<footer>
+    <p>Gruppo 6 – API, Sicurezza e Deployment · Realizzato con Flask + Jinja2</p>
+</footer>
+
+<script>
+const secs=document.querySelectorAll('section'),links=document.querySelectorAll('.nav-inner a');
+window.addEventListener('scroll',()=>{let c='';secs.forEach(s=>{if(scrollY>=s.offsetTop-100)c=s.id});links.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+c)})});
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})})});
+</script>
+</body>
+</html>
